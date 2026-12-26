@@ -51,17 +51,19 @@
         line-height: 1.85;
         letter-spacing: 0.01em;
         white-space: pre;
-        color: rgba(168, 195, 184, 0.85);
-        opacity: 0.52;
-        text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
-        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
-        mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        color: rgba(207, 227, 216, 0.96);
+        opacity: 0.82;
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9), 0 0 18px rgba(120, 190, 160, 0.18);
       }
-      .code .kw  { color: #d4af69; }
-      .code .fn  { color: #f0d9a0; }
-      .code .str { color: #d98a94; }
-      .code .num { color: #cfe0ea; }
-      .code .com { color: rgba(150, 175, 165, 0.8); font-style: italic; }
+      .code, .code span { -webkit-text-fill-color: currentColor; }
+      .code .kw  { color: #e8c37a; }
+      .code .fn  { color: #ffe3ae; }
+      .code .str { color: #eda3ad; }
+      .code .num { color: #dcebf5; }
+      .code .com { color: rgba(183, 208, 197, 0.92); font-style: italic; }
       .code .caret {
         display: inline-block;
         width: 7px;
@@ -210,7 +212,7 @@
         .masthead .for { margin-top: 5px; }
       }
       @media (max-width: 640px) {
-        .code { font-size: 8.4px; line-height: 1.66; left: 12px; top: 47%; opacity: 0.34; max-width: 54vw; overflow: hidden; }
+        .code { font-size: 9px; line-height: 1.66; left: 12px; top: 47%; opacity: 0.58; max-width: 54vw; overflow: hidden; }
         .masthead .sub { letter-spacing: 0.34em; text-indent: 0.34em; font-size: 10.5px; }
         .colophon { display: none; }
       }
@@ -223,7 +225,25 @@
     <canvas id="scene" tabindex="0" role="img"
       aria-label="开场时五束烟花升起绽放，烟花粒子汇聚成一棵圣诞树。午夜蓝黑的夜空下，一棵墨绿与香槟金粒子聚成的圣诞树，螺旋金缎带环绕树身，水晶、珍珠、酒红与金色饰品点缀其间，树顶金色五角星闪耀，雪花缓缓飘落，冰面映着微光。拖动可以旋转，双指捏合或滚轮可以缩放，点一下树顶的五角星，整棵树的粒子会飞散汇聚成发光的 511 字样并环绕一圈爱心轮廓，再点一下，粒子汇聚回圣诞树。"></canvas>
 
-    <pre class="code" aria-hidden="true"><code id="codeText"></code><span class="caret"></span></pre>
+    <pre class="code" aria-hidden="true"><code id="codeText"><span class="com">// for 511 · 王雨嫣
+</span><span class="kw">const</span> night = <span class="fn">sky</span>({
+  aurora: <span class="kw">true</span>, snow: <span class="str">"gentle"</span>
+});
+
+<span class="kw">const</span> tree = <span class="kw">new</span> <span class="fn">ChristmasTree</span>(<span class="str">"511"</span>);
+
+<span class="fn">fireworks</span>.<span class="fn">launch</span>([
+  <span class="str">"champagne"</span>, <span class="str">"crystal"</span>, <span class="str">"wine"</span>
+]).<span class="fn">gather</span>().<span class="fn">become</span>(tree);
+
+tree.<span class="fn">wrap</span>(ribbon.<span class="fn">gold</span>({ turns: <span class="num">3.3</span> }));
+tree.<span class="fn">hang</span>([<span class="str">"crystal"</span>, <span class="str">"pearl"</span>,
+           <span class="str">"wine"</span>, <span class="str">"gold"</span>]);
+
+star.<span class="fn">crown</span>(tree).<span class="fn">onTap</span>(() =&gt;
+  tree.<span class="fn">become</span>(<span class="str">"511 ♥"</span>));
+
+<span class="fn">wish</span>(<span class="str">"Merry Christmas"</span>, <span class="str">"王雨嫣"</span>);</code><span class="caret"></span></pre>
 
     <header class="masthead" aria-hidden="true">
       <div class="rule"><span class="diamond"></span></div>
@@ -301,18 +321,20 @@
           ["", ", "], ["str", "\"\u738b\u96e8\u5ae3\""], ["", ");"]
         ];
         var typeTimer = null;
+        function renderFullCode() {
+          if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+          codeEl.textContent = "";
+          CODE_TOKENS.forEach(function (tok) {
+            var sp = document.createElement("span");
+            if (tok[0]) sp.className = tok[0];
+            sp.textContent = tok[1];
+            codeEl.appendChild(sp);
+          });
+        }
         function startTyping() {
           if (typeTimer) clearTimeout(typeTimer);
+          if (reduced) { renderFullCode(); return; }
           codeEl.textContent = "";
-          if (reduced) {
-            CODE_TOKENS.forEach(function (tok) {
-              var sp = document.createElement("span");
-              if (tok[0]) sp.className = tok[0];
-              sp.textContent = tok[1];
-              codeEl.appendChild(sp);
-            });
-            return;
-          }
           var ti = 0, ci = 0, span = null;
           function step() {
             if (ti >= CODE_TOKENS.length) { typeTimer = null; return; }
@@ -326,9 +348,11 @@
             span.textContent += ch;
             ci++;
             if (ci >= tok[1].length) { ti++; ci = 0; }
-            typeTimer = setTimeout(step, ch === "\n" ? 60 : 3 + Math.random() * 7);
+            typeTimer = setTimeout(step, ch === "\n" ? 28 : 1 + Math.random() * 3);
           }
-          typeTimer = setTimeout(step, 450);
+          typeTimer = setTimeout(step, 350);
+          /* never leave the panel half-typed if timers are throttled */
+          setTimeout(function () { if (typeTimer) renderFullCode(); }, 4200);
         }
         startTyping();
 
